@@ -14,12 +14,18 @@ Not in the mood to wait for the morning briefing? Just ask the bot directly abou
 
 > **Privacy & LLM Trust Note:** Yes, this bot reads your personal and work communications. Please pick the "brain" wisely—use a trustworthy LLM provider with clear privacy and zero-data-retention policies, and don't hand your inbox over to a shady mystery endpoint just because it's free.
 
+## Heads-Up Before You Start
+
+- **Google Cloud setup takes a few minutes.** You'll need to sign up/sign in to [Google Cloud Console](https://developers.google.com/workspace/guides/create-credentials), enable the **Gmail API** and **Google Calendar API**, configure an OAuth consent screen (and add your Google account(s) as test users if you keep it in Testing mode), and create a **Desktop app** OAuth client to get your `Client ID` and `Client Secret` before running `get-token.mjs`.
+- **Lock down your Telegram ID.** Use `@BotFather` (see [Telegram's BotFather guide](https://core.telegram.org/bots/tutorial)) to get your bot token, and `@userinfobot` to grab your **numeric** Telegram user ID (not your `@username`). Setting `ALLOWED_TELEGRAM_USER_ID` strictly ensures the bot only talks to you and silently ignores strangers trying to poke at your emails or calendar.
+- **Stick to a trustworthy LLM API.** Avoid random free or dodgy third-party LLM marketplaces/resellers when handling your inbox. Using the official **Gemini API via [Google AI Studio](https://aistudio.google.com/apikey)** as your primary model (with OpenRouter as an optional fallback) is far more reliable and keeps your personal data out of questionable hands.
+
 ---
 
 ## Features
 - ☀️ Morning Briefing and 🌙 Evening Recap — calendar + unread mail, per account
 - 🌦️ Weather & prep from Open-Meteo, localized to your shared location (GPS or city)
-- 💬 Conversational chat (OpenRouter primary, Gemini fallback) with weather/calendar/Gmail tools
+- 💬 Conversational chat (Gemini primary, OpenRouter fallback) with weather/calendar/Gmail tools
 - 🔐 Gmail read / draft / archive only — never sends or deletes mail
 - 👤 Multi-account: connect one or more Google accounts (see accounts.json)
 - 🛡️ Strict single-user gate: ignores everyone except ALLOWED_TELEGRAM_USER_ID
@@ -28,8 +34,8 @@ Not in the mood to wait for the morning briefing? Just ask the bot directly abou
 - Node.js 20+ and npm
 - A Cloudflare account (Workers free tier) — `wrangler` ships as a dev dependency
 - A Telegram bot (create via @BotFather) and your numeric user id (via @userinfobot)
-- An OpenRouter API key
-- A Google AI Studio (Gemini) API key
+- A Google AI Studio (Gemini) API key (primary)
+- An OpenRouter API key (fallback)
 - A Google Cloud project with an OAuth client (Desktop app); Gmail API + Calendar API enabled
 - Your IANA timezone (e.g. Asia/Jakarta)
 
@@ -48,12 +54,6 @@ Not in the mood to wait for the morning briefing? Just ask the bot directly abou
 
 ## Commands
 `/ping` · `/weather` · `/briefing` · `/recap` · `/clear` · free-text chat otherwise
-
-## Heads-Up Before You Start
-
-- **Google Cloud setup takes a few minutes.** You'll need to sign up/sign in to Google Cloud Console, enable the **Gmail API** and **Google Calendar API**, configure an OAuth consent screen (and add your Google account(s) as test users if you keep it in Testing mode), and create a **Desktop app** OAuth client to get your `Client ID` and `Client Secret` before running `get-token.mjs`.
-- **Lock down your Telegram ID.** Use `@BotFather` to get your bot token, and `@userinfobot` to grab your **numeric** Telegram user ID (not your `@username`). Setting `ALLOWED_TELEGRAM_USER_ID` strictly ensures the bot only talks to you and silently ignores strangers trying to poke at your emails or calendar.
-- **Stick to a trustworthy LLM API.** Avoid random free or dodgy third-party LLM marketplaces/resellers when handling your inbox. Using the official **Gemini API via Google AI Studio** (or a reputable provider like OpenRouter with strict privacy/zero-data-retention settings) is far more reliable and keeps your personal data out of questionable hands.
 
 ## Notes
 - Briefings fire at 00:00 and 13:00 UTC (see wrangler.toml crons); the local clock time depends on your TIMEZONE.
