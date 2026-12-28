@@ -4,6 +4,18 @@ A personal Telegram assistant: a morning briefing and evening recap built from
 your Google Calendar and Gmail, a location-aware weather & prep report, and a
 natural-language chat interface. Runs on Cloudflare Workers (free tier).
 
+## Why Daily Navigator?
+
+Nobody wakes up excited to scroll through 47 unread emails—half of which are newsletters you don't remember subscribing to, and three of which actually require you to be a functioning adult today. Daily Navigator pairs your Gmail and Calendar data with an LLM inside a lightweight Telegram bot to do the morning heavy lifting: turning inbox chaos into a neat digest of actionable emails, today's agenda, things you actually need to do, and whether you'll regret leaving home without an umbrella.
+
+If you're like most people, your digital life is split across at least two Google accounts—one for "real work" and one for "everything else." Instead of app-switching like it's a cardio workout, this bot consolidates them into one calm, predictable delivery. It lives on Telegram because millions of people already use it, and unlike certain other messengers, it actually lets developers build and customize bots without jumping through ten bureaucratic hoops.
+
+Not in the mood to wait for the morning briefing? Just ask the bot directly about a specific email thread or calendar event and let it dig it up for you.
+
+> **Privacy & LLM Trust Note:** Yes, this bot reads your personal and work communications. Please pick the "brain" wisely—use a trustworthy LLM provider with clear privacy and zero-data-retention policies, and don't hand your inbox over to a shady mystery endpoint just because it's free.
+
+---
+
 ## Features
 - ☀️ Morning Briefing and 🌙 Evening Recap — calendar + unread mail, per account
 - 🌦️ Weather & prep from Open-Meteo, localized to your shared location (GPS or city)
@@ -36,6 +48,12 @@ natural-language chat interface. Runs on Cloudflare Workers (free tier).
 
 ## Commands
 `/ping` · `/weather` · `/briefing` · `/recap` · `/clear` · free-text chat otherwise
+
+## Heads-Up Before You Start
+
+- **Google Cloud setup takes a few minutes.** You'll need to sign up/sign in to Google Cloud Console, enable the **Gmail API** and **Google Calendar API**, configure an OAuth consent screen (and add your Google account(s) as test users if you keep it in Testing mode), and create a **Desktop app** OAuth client to get your `Client ID` and `Client Secret` before running `get-token.mjs`.
+- **Lock down your Telegram ID.** Use `@BotFather` to get your bot token, and `@userinfobot` to grab your **numeric** Telegram user ID (not your `@username`). Setting `ALLOWED_TELEGRAM_USER_ID` strictly ensures the bot only talks to you and silently ignores strangers trying to poke at your emails or calendar.
+- **Stick to a trustworthy LLM API.** Avoid random free or dodgy third-party LLM marketplaces/resellers when handling your inbox. Using the official **Gemini API via Google AI Studio** (or a reputable provider like OpenRouter with strict privacy/zero-data-retention settings) is far more reliable and keeps your personal data out of questionable hands.
 
 ## Notes
 - Briefings fire at 00:00 and 13:00 UTC (see wrangler.toml crons); the local clock time depends on your TIMEZONE.
