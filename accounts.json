@@ -1,0 +1,24 @@
+{
+  "defaultAccountId": "personal",
+  "scopes": {
+    "gmailRead": "https://www.googleapis.com/auth/gmail.readonly",
+    "gmailDraft": "https://www.googleapis.com/auth/gmail.compose",
+    "gmailArchive": "https://www.googleapis.com/auth/gmail.modify",
+    "calendarRead": "https://www.googleapis.com/auth/calendar.readonly",
+    "calendarCreate": "https://www.googleapis.com/auth/calendar.events"
+  },
+  "accounts": [
+    {
+      "id": "personal",
+      "displayName": "Personal",
+      "email": "you@example.com",
+      "isDefault": true,
+      "credentials": {
+        "clientIdEnv": "GOOGLE_CLIENT_ID",
+        "clientSecretEnv": "GOOGLE_CLIENT_SECRET",
+        "refreshTokenEnv": "GOOGLE_REFRESH_TOKEN"
+      },
+      "capabilities": ["gmailRead", "gmailDraft", "gmailArchive", "calendarRead", "calendarCreate"]
+    }
+  ]
+}

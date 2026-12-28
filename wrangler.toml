@@ -1,0 +1,31 @@
+name = "daily-navigator"
+main = "src/index.ts"
+compatibility_date = "2025-04-08"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[vars]
+TIMEZONE = "Asia/Jakarta"
+
+[triggers]
+# 00:00 UTC = Morning Briefing, 13:00 UTC = Evening Recap.
+# The displayed local clock depends on TIMEZONE. Total crons kept at 2
+# (free-tier limit is 5).
+crons = ["0 0 * * *", "0 13 * * *"]
+
+[[kv_namespaces]]
+binding = "CHAT_HISTORY"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Secrets to configure via `wrangler secret put <NAME>` (or .dev.vars locally):
+# - TELEGRAM_BOT_TOKEN
+# - TELEGRAM_WEBHOOK_SECRET
+# - ALLOWED_TELEGRAM_USER_ID
+# - OPENROUTER_API_KEY
+# - GEMINI_API_KEY
+# - GOOGLE_CLIENT_ID
+# - GOOGLE_CLIENT_SECRET
+# - GOOGLE_REFRESH_TOKEN
+# (plus any extra accounts you later add to accounts.json)

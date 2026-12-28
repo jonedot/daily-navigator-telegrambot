@@ -1,0 +1,16 @@
+version: 2
+
+# Keeps npm packages and GitHub Actions pinned dependencies up to date.
+# Dependabot opens a PR per update; review and merge as usual.
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

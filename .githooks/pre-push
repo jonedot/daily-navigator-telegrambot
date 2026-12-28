@@ -1,0 +1,25 @@
+#!/bin/sh
+# Local pre-push guard for this repo.
+# Enable once per clone:   git config core.hooksPath .githooks
+# Skip a single push:      git push --no-verify
+#
+# Runs: TypeScript typecheck + a lightweight secret-pattern scan.
+
+set -e
+
+echo "[pre-push] typecheck (tsc --noEmit)"
+npx tsc --noEmit
+
+echo "[pre-push] secret scan"
+patterns='sk-or-v1-[A-Za-z0-9]{20,}|GOCSPX-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{20,}|1//[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}'
+# Tracked text files only; ignore the placeholder example and the lockfile.
+files=$(git ls-files | grep -vE '^(.dev.vars.example|package-lock.json)$')
+hits=$(printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 grep -nE "$patterns" 2>/dev/null || true)
+if [ -n "$hits" ]; then
+  echo "[pre-push] Potential secret(s) detected:"
+  echo "$hits"
+  echo "[pre-push] Blocked. Remove the secret, then retry (or use --no-verify to bypass)."
+  exit 1
+fi
+
+echo "[pre-push] OK"
