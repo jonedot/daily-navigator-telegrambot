@@ -192,20 +192,20 @@ async function callLlmWithFallback(
     basePayload.tool_choice = "auto";
   }
 
-  // 1. PRIMARY: OpenRouter (with AbortController timeout and <= 3 models)
-  if (env.OPENROUTER_API_KEY) {
+  // 1. PRIMARY: Google AI Studio (Gemini) OpenAI-compatible endpoint.
+  if (env.GEMINI_API_KEY) {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), LLM_TIMEOUT_MS);
-      const response = await fetch(OPENROUTER_URL, {
+      const response = await fetch(GEMINI_OPENAI_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+          Authorization: `Bearer ${env.GEMINI_API_KEY}`,
         },
         body: JSON.stringify({
           ...basePayload,
-          models: [...OPENROUTER_MODELS].slice(0, 3),
+          model: GEMINI_BACKUP_MODEL, // "gemini-3.5-flash-lite"
         }),
         signal: controller.signal,
       });
@@ -213,7 +213,7 @@ async function callLlmWithFallback(
 
       if (!response.ok) {
         const errorText = await response.text().catch(() => "");
-        throw new Error(`OpenRouter returned HTTP ${response.status}: ${errorText.slice(0, 300)}`);
+        throw new Error(`Google AI Studio returned HTTP ${response.status}: ${errorText.slice(0, 300)}`);
       }
 
       const data = (await response.json()) as ChatCompletionResponse;
@@ -221,31 +221,31 @@ async function callLlmWithFallback(
       if (message && (message.content || message.tool_calls?.length)) {
         return message;
       }
-      console.warn("OpenRouter returned empty choice; falling back to Gemini.");
+      console.warn("Google AI Studio returned empty choice; falling back to OpenRouter.");
     } catch (error) {
-      console.warn("OpenRouter request failed; falling back to Gemini:", error);
+      console.warn("Google AI Studio request failed; falling back to OpenRouter:", error);
     }
   } else {
-    console.warn("OPENROUTER_API_KEY is not set; using Gemini directly.");
+    console.warn("GEMINI_API_KEY is not set; using OpenRouter directly.");
   }
 
-  // 2. FALLBACK: Direct Google AI Studio (Gemini)
-  if (!env.GEMINI_API_KEY) {
-    throw new Error("Both OPENROUTER_API_KEY and GEMINI_API_KEY are unavailable.");
+  // 2. FALLBACK: OpenRouter (with AbortController timeout and <= 3 models).
+  if (!env.OPENROUTER_API_KEY) {
+    throw new Error("Both GEMINI_API_KEY and OPENROUTER_API_KEY are unavailable.");
   }
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
-    const response = await fetch(GEMINI_OPENAI_URL, {
+    const timeoutId = setTimeout(() => controller.abort(), LLM_TIMEOUT_MS);
+    const response = await fetch(OPENROUTER_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${env.GEMINI_API_KEY}`,
+        Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
       },
       body: JSON.stringify({
         ...basePayload,
-        model: GEMINI_BACKUP_MODEL, // "gemini-3.5-flash-lite"
+        models: [...OPENROUTER_MODELS].slice(0, 3),
       }),
       signal: controller.signal,
     });
@@ -253,7 +253,7 @@ async function callLlmWithFallback(
 
     if (!response.ok) {
       const errorText = await response.text().catch(() => "");
-      throw new Error(`Google AI Studio returned HTTP ${response.status}: ${errorText.slice(0, 300)}`);
+      throw new Error(`OpenRouter returned HTTP ${response.status}: ${errorText.slice(0, 300)}`);
     }
 
     const data = (await response.json()) as ChatCompletionResponse;
@@ -261,9 +261,9 @@ async function callLlmWithFallback(
     if (message && (message.content || message.tool_calls?.length)) {
       return message;
     }
-    console.warn("Google AI Studio returned empty choice.");
+    console.warn("OpenRouter returned empty choice.");
   } catch (error) {
-    console.warn("Google AI Studio request failed:", error);
+    console.warn("OpenRouter request failed:", error);
   }
 
   // Both providers failed - return a safe static error message

@@ -13,8 +13,8 @@
 - Configurable via the `TIMEZONE` env var (IANA name, default `Asia/Jakarta`) resolved in `src/time.ts`. All date parsing, briefings, and displayed timestamps use it. Cron schedules are UTC-fixed, so the displayed local clock is computed from the run time + `TIMEZONE` and is never hardcoded.
 
 ## LLM Routing
-- Primary: OpenRouter chat completions (`https://openrouter.ai/api/v1/chat/completions`) using a `models` fallback array (`nvidia/nemotron-3.5-lightning:free`, `liquid/lfm-3-1.7b:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`), with a 10-second `AbortSignal.timeout`.
-- Backup: Direct Google AI Studio OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`) using `gemini-3.5-flash-lite` and `env.GEMINI_API_KEY` on non-200 or timeout.
+- Primary: Direct Google AI Studio OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`) using `gemini-3.5-flash-lite` and `env.GEMINI_API_KEY`, with a 10-second `AbortSignal.timeout`.
+- Fallback: OpenRouter chat completions (`https://openrouter.ai/api/v1/chat/completions`) using a `models` fallback array (`nvidia/nemotron-3.5-lightning:free`, `liquid/lfm-3-1.7b:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`) on non-200, empty choice, or timeout.
 
 ## Weather
 - Open-Meteo forecast + geocoding (`timezone=auto`, location-based).
